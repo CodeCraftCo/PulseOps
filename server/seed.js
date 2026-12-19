@@ -8,6 +8,7 @@ const connectDB = require('./config/db');
 const User = require('./models/User');
 const Service = require('./models/Service');
 const incidentService = require('./services/incidentService');
+const { ingestAlert } = require('./services/alertService');
 
 const withDemo = process.argv.includes('--demo');
 
@@ -63,7 +64,13 @@ const seedDemo = async (admin) => {
   await incidentService.updateIncident(c._id, { status: 'resolved' }, admin);
   await incidentService.updateIncident(d._id, { status: 'resolved' }, admin);
 
-  console.log('Demo data created: 2 developers, 4 services, 4 incidents');
+  // Simulate an external app sending alerts: the three timeouts are grouped into ONE incident.
+  for (const ms of [3021, 2987, 3410]) {
+    await ingestAlert(services[0], { message: `Request to user-db timed out after ${ms}ms`, source: 'demo-script' });
+  }
+  await ingestAlert(services[2], { message: 'Unhandled exception: Cannot read properties of undefined', severity: 'medium', source: 'demo-script' });
+
+  console.log('Demo data created: 2 developers, 4 services, 6 incidents (4 manual, 2 from alerts)');
   console.log(`Demo developer password (shown once): ${devPassword}`);
 };
 

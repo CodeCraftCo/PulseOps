@@ -4,6 +4,9 @@ const asyncHandler = require('../utils/asyncHandler');
 const escapeRegex = require('../utils/escapeRegex');
 const { getPagination, buildPaginationMeta } = require('../utils/pagination');
 const incidentService = require('../services/incidentService');
+const Timeline = require('../models/Timeline');
+const { addTimelineEntry } = require('../services/timelineService');
+const { ROLES } = require('../config/constants');
 
 // GET /api/incidents - ?status=&severity=&serviceId=&assignedTo=(me|id)&search=&sort=&page=&limit=
 const listIncidents = asyncHandler(async (req, res) => {
@@ -55,4 +58,37 @@ const deleteIncident = asyncHandler(async (req, res) => {
   res.json({ success: true, message: 'Incident deleted' });
 });
 
-module.exports = { listIncidents, getIncident, createIncident, updateIncident, deleteIncident };
+// GET /api/incidents/:id/timeline - oldest first
+const getTimeline = asyncHandler(async (req, res) => {
+  if (!(await Incident.exists({ _id: req.params.id }))) throw new AppError('Incident not found', 404);
+  const entries = await Timeline.find({ incidentId: req.params.id })
+    .sort({ createdAt: 1 })
+    .limit(500)
+    .populate('performedBy', 'name');
+  res.json({ success: true, data: entries });
+});
+
+// POST /api/incidents/:id/notes - admin, the assigned developer, or the person who reported it
+const addNote = asyncHandler(async (req, res) => {
+  const incident = await Incident.findById(req.params.id);
+  if (!incident) throw new AppError('Incident not found', 404);
+
+  const isAdmin = req.user.role === ROLES.ADMIN;
+  const isAssignee = incident.assignedTo && incident.assignedTo.equals(req.user._id);
+  const isReporter = incident.createdBy && incident.createdBy.equals(req.user._id);
+  if (!isAdmin && !isAssignee && !isReporter) {
+    throw new AppError('Only an admin, the assigned developer, or the reporter can add notes', 403);
+  }
+
+  const entry = await addTimelineEntry({
+    incidentId: incident._id,
+    action: 'note_added',
+    details: req.body.note,
+    performedBy: req.user._id,
+    source: 'user',
+  });
+  await entry.populate('performedBy', 'name');
+  res.status(201).json({ success: true, message: 'Note added', data: { entry } });
+});
+
+module.exports = { listIncidents, getIncident, createIncident, updateIncident, deleteIncident, getTimeline, addNote };

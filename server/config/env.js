@@ -8,6 +8,8 @@ const config = {
   jwtSecret: process.env.JWT_SECRET,
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   isProduction: process.env.NODE_ENV === 'production',
+  // Alerts with the same fingerprint inside this window are grouped into one incident.
+  dedupeWindowMinutes: parseInt(process.env.DEDUPE_WINDOW_MINUTES, 10) || 30,
 };
 
 // Called at startup so a missing secret fails loudly instead of at first login.

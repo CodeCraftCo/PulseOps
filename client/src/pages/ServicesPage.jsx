@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { KeyRound, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
 import Pagination from '../components/ui/Pagination';
@@ -8,6 +8,7 @@ import { ConfirmDialog } from '../components/ui/Modal';
 import { SelectField, TextField } from '../components/ui/Field';
 import { EmptyState, ErrorBanner, PageLoader } from '../components/ui/Feedback';
 import { ServiceStatusBadge } from '../components/ui/Badges';
+import IngestKeyModal from '../components/IngestKeyModal';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import useDebounce from '../hooks/useDebounce';
@@ -26,6 +27,7 @@ export default function ServicesPage() {
   const [error, setError] = useState('');
   const [toDelete, setToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [keyService, setKeyService] = useState(null);
   const debouncedSearch = useDebounce(filters.search);
 
   const load = useCallback(async () => {
@@ -106,6 +108,7 @@ export default function ServicesPage() {
                       <th className="th">Environment</th>
                       <th className="th">Owner</th>
                       <th className="th">Health</th>
+                      {isAdmin && <th className="th">Alert key</th>}
                       {isAdmin && <th className="th text-right">Actions</th>}
                     </tr>
                   </thead>
@@ -119,9 +122,13 @@ export default function ServicesPage() {
                         <td className="td">{capitalize(s.environment)}</td>
                         <td className="td">{s.owner?.name || '—'}</td>
                         <td className="td"><ServiceStatusBadge value={s.status} /></td>
+                        {isAdmin && <td className="td text-xs text-slate-500">{s.ingestKeyCreatedAt ? 'Active' : 'Not set'}</td>}
                         {isAdmin && (
                           <td className="td">
                             <div className="flex justify-end gap-1">
+                              <button onClick={() => setKeyService(s)} aria-label={`Alert key for ${s.name}`} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-primary">
+                                <KeyRound className="h-4 w-4" />
+                              </button>
                               <Link to={`/services/${s._id}/edit`} aria-label={`Edit ${s.name}`} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-primary">
                                 <Pencil className="h-4 w-4" />
                               </Link>
@@ -140,6 +147,10 @@ export default function ServicesPage() {
             </>
           )}
         </div>
+      )}
+
+      {keyService && (
+        <IngestKeyModal service={keyService} onClose={() => setKeyService(null)} onChanged={() => { load(); }} />
       )}
 
       {toDelete && (

@@ -5,7 +5,7 @@ const config = require('./env');
 const connectDB = async () => {
   if (!config.mongoUri) {
     throw new Error(
-      'mongodb+srv://PulseOps_db_user:Or4TspQwFam1YNAP@cluster0.pb3piez.mongodb.net/pulseops?retryWrites=true&w=majoritypiez.mongodb.net/'
+      'mongodb+srv://PulseOps_db_user:Or4TspQwFam1YNAP@cluster0.pb3piez.mongodb.net/pulseops?retryWrites=true&w=majority'
     );
   }
 

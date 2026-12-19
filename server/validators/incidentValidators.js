@@ -29,4 +29,9 @@ const listIncidentRules = [
   query('sort').optional().isIn(['createdAt', '-createdAt', 'lastOccurrence', '-lastOccurrence']).withMessage('Invalid sort'),
 ];
 
-module.exports = { createIncidentRules, updateIncidentRules, listIncidentRules, idRule: [idParam] };
+const addNoteRules = [
+  idParam,
+  body('note').isString().withMessage('Note is required').trim().isLength({ min: 1, max: 2000 }).withMessage('Note must be 1-2000 characters'),
+];
+
+module.exports = { addNoteRules, createIncidentRules, updateIncidentRules, listIncidentRules, idRule: [idParam] };

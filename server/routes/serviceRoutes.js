@@ -13,5 +13,7 @@ router.get('/:id', idRule, validate, controller.getService);
 router.post('/', authorize(ROLES.ADMIN), createServiceRules, validate, controller.createService);
 router.patch('/:id', authorize(ROLES.ADMIN), updateServiceRules, validate, controller.updateService);
 router.delete('/:id', authorize(ROLES.ADMIN), idRule, validate, controller.deleteService);
+router.post('/:id/ingest-key', authorize(ROLES.ADMIN), idRule, validate, controller.createIngestKey);
+router.delete('/:id/ingest-key', authorize(ROLES.ADMIN), idRule, validate, controller.revokeIngestKey);
 
 module.exports = router;

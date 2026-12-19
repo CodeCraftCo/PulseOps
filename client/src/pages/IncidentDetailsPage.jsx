@@ -6,6 +6,7 @@ import Button from '../components/ui/Button';
 import Modal, { ConfirmDialog } from '../components/ui/Modal';
 import { SelectField, TextAreaField, TextField } from '../components/ui/Field';
 import { ErrorBanner, PageLoader } from '../components/ui/Feedback';
+import IncidentTimeline from '../components/IncidentTimeline';
 import { SeverityBadge, ServiceStatusBadge, StatusBadge } from '../components/ui/Badges';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -71,6 +72,7 @@ export default function IncidentDetailsPage() {
 
   const isAssignee = incident.assignedTo?._id === user._id;
   const canUpdate = isAdmin || isAssignee;
+  const canAddNote = canUpdate || incident.createdBy?._id === user._id;
 
   const save = async (changes, successMessage) => {
     setSaving(true);
@@ -186,6 +188,8 @@ export default function IncidentDetailsPage() {
           )}
         </div>
       </div>
+
+      <IncidentTimeline incidentId={incident._id} canAddNote={canAddNote} refreshKey={incident.updatedAt} />
 
       {editing && (
         <Modal

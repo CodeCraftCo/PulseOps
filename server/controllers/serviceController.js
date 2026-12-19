@@ -7,6 +7,7 @@ const AppError = require('../utils/AppError');
 const asyncHandler = require('../utils/asyncHandler');
 const escapeRegex = require('../utils/escapeRegex');
 const { getPagination, buildPaginationMeta } = require('../utils/pagination');
+const { generateIngestKey } = require('../utils/ingestKey');
 
 const ensureActiveOwner = async (ownerId) => {
   const owner = await User.findById(ownerId);
@@ -86,4 +87,32 @@ const deleteService = asyncHandler(async (req, res) => {
   res.json({ success: true, message: 'Service deleted' });
 });
 
-module.exports = { listServices, getService, createService, updateService, deleteService };
+// POST /api/services/:id/ingest-key (admin) - creates or rotates the key. The plain key is returned ONCE.
+const createIngestKey = asyncHandler(async (req, res) => {
+  const service = await Service.findById(req.params.id);
+  if (!service) throw new AppError('Service not found', 404);
+
+  const { key, hash } = generateIngestKey();
+  service.ingestKeyHash = hash;
+  service.ingestKeyCreatedAt = new Date();
+  await service.save();
+
+  res.status(201).json({
+    success: true,
+    message: 'Ingest key created. Copy it now - it will not be shown again.',
+    data: { ingestKey: key, createdAt: service.ingestKeyCreatedAt },
+  });
+});
+
+// DELETE /api/services/:id/ingest-key (admin) - revokes the key.
+const revokeIngestKey = asyncHandler(async (req, res) => {
+  const service = await Service.findById(req.params.id);
+  if (!service) throw new AppError('Service not found', 404);
+
+  service.ingestKeyHash = undefined;
+  service.ingestKeyCreatedAt = undefined;
+  await service.save();
+  res.json({ success: true, message: 'Ingest key revoked' });
+});
+
+module.exports = { listServices, getService, createService, updateService, deleteService, createIngestKey, revokeIngestKey };

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Activity, AlertTriangle, LayoutDashboard, LogOut, Menu, Server, Settings, Users, X } from 'lucide-react';
+import { Activity, AlertTriangle, BarChart3, BellRing, ExternalLink, LayoutDashboard, LogOut, Menu, Server, Settings, Users, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { RoleBadge } from '../components/ui/Badges';
 
@@ -12,8 +12,9 @@ export default function DashboardLayout() {
   const links = [
     { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
     { to: '/incidents', label: 'Incidents', icon: AlertTriangle },
+    { to: '/alerts', label: 'Alerts', icon: BellRing },
     { to: '/services', label: 'Services', icon: Server },
-    ...(isAdmin ? [{ to: '/users', label: 'Users', icon: Users }] : []),
+    ...(isAdmin ? [{ to: '/analytics', label: 'Analytics', icon: BarChart3 }, { to: '/users', label: 'Users', icon: Users }] : []),
     { to: '/profile', label: 'Settings', icon: Settings },
   ];
 
@@ -53,6 +54,15 @@ export default function DashboardLayout() {
               {label}
             </NavLink>
           ))}
+          <a
+            href="/status"
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
+          >
+            <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            Status Page
+          </a>
         </nav>
 
         <button onClick={handleLogout} className="mt-4 flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white">

@@ -12,4 +12,10 @@ const getRecent = asyncHandler(async (req, res) => {
   res.json({ success: true, data: await analytics.getRecentIncidents(limit) });
 });
 
-module.exports = { getStats, getRecent };
+// GET /api/dashboard/analytics?days=14 (admin)
+const getAnalytics = asyncHandler(async (req, res) => {
+  const days = Math.min(Math.max(parseInt(req.query.days, 10) || 14, 7), 90);
+  res.json({ success: true, data: await analytics.getAnalytics(days) });
+});
+
+module.exports = { getStats, getRecent, getAnalytics };

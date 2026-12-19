@@ -27,3 +27,12 @@ export const getFieldErrors = (error) => {
 // Removes empty values so they are not sent as filters.
 export const cleanParams = (params) =>
   Object.fromEntries(Object.entries(params).filter(([, v]) => v !== '' && v !== null && v !== undefined && v !== false));
+
+// 135 -> "2h 15m", 45 -> "45m", null -> "—"
+export const formatDuration = (minutes) => {
+  if (minutes === null || minutes === undefined) return '—';
+  if (minutes < 60) return `${minutes}m`;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h < 24 ? `${h}h ${m}m` : `${Math.floor(h / 24)}d ${h % 24}h`;
+};

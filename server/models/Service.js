@@ -14,6 +14,10 @@ const serviceSchema = new mongoose.Schema(
     // Derived from open incidents (see services/healthService.js), not set by users.
     status: { type: String, enum: SERVICE_STATUSES, default: 'operational' },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    // Alert ingestion credential. Only a SHA-256 hash is stored; the real key is shown once.
+    // No default on purpose: a sparse unique index ignores services that have no key.
+    ingestKeyHash: { type: String, select: false, unique: true, sparse: true },
+    ingestKeyCreatedAt: { type: Date },
   },
   { timestamps: true }
 );
