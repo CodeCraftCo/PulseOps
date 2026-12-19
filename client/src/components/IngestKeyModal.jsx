@@ -15,7 +15,9 @@ export default function IngestKeyModal({ service, onClose, onChanged }) {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const base = api.defaults.baseURL;
+  // When the API is reached through a relative path (e.g. /api behind a Vercel proxy), show the full URL.
+  const configured = api.defaults.baseURL;
+  const base = configured.startsWith('/') ? `${window.location.origin}${configured}` : configured;
   const example = `curl -X POST ${base}/alerts/ingest \\\n  -H "x-api-key: ${newKey || '<your-key>'}" \\\n  -H "Content-Type: application/json" \\\n  -d '{"message":"Payment gateway timeout after 3000ms","severity":"high","source":"payments-api"}'`;
 
   const generate = async () => {

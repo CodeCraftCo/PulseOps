@@ -18,11 +18,11 @@ const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
-app.set('trust proxy', 1); // needed behind Render's proxy for secure cookies / rate limits
+app.set('trust proxy', config.trustProxyHops); // needed behind Render's proxy for secure cookies / rate limits
 app.use(helmet());
 app.use(
   cors({
-    origin: config.clientUrl,
+    origin: config.clientUrls,
     credentials: true, // allow the auth cookie to be sent
   })
 );

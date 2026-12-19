@@ -26,3 +26,5 @@ Being honest about limits is part of good engineering. These are the real ones i
 15. Backend tests were verified on Mongoose 7 / MongoDB 4.0 by the author; run them on your machine to confirm for the Mongoose 8 setup.
 16. Frontend tests use a fake API. They prove the screens behave correctly given certain responses; the Postman collection and manual checklist prove the real API does.
 17. No automated browser (end-to-end) tests and no coverage report. Visual design and mobile layout were not inspected in a real browser by the author.
+18. **The deployment settings (Render, Vercel, the `/api` proxy option and `TRUST_PROXY_HOPS=2`) follow those services' documentation but were not tested on real accounts by the author.** Use the verification checklist in `docs/DEPLOYMENT.md` after deploying.
+19. **Only one kind of origin list is supported for CORS**: addresses in `CLIENT_URL`. Vercel preview deployments (which get their own random addresses) are not allowed unless you add them to `CLIENT_URL`.
